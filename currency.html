@@ -1,12 +1,47 @@
-<!DOCTYPE html> 
-<html> 
-    <head>
-        <title> Currency Converter</title>
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Currency Converter</title>
+
 </head>
+
 <body>
- <h1>Currency Converter</h1>
+
+    <h1>Currency Converter</h1>
 
     <div class="converter">
 
         <input type="number" id="amount" placeholder="Enter Amount">
+
+        <label>From:</label>
+
+        <select id="fromCurrency">
+            <option value="USD">USD</option>
+            <option value="SAR">SAR</option>
+            <option value="EGP">EGP</option>
+            <option value="EUR">EUR</option>
+            <option value="GBP">GBP</option>
+        </select>
+
+        <label>To:</label>
+
+        <select id="toCurrency">
+            <option value="SAR">SAR</option>
+            <option value="USD">USD</option>
+            <option value="EGP">EGP</option>
+            <option value="EUR">EUR</option>
+            <option value="GBP">GBP</option>
+        </select>
+
+        <button onclick="convertCurrency()">Convert</button>
+
+        <h2 id="result">Result will appear here</h2>
+
+        <p id="updateDate"></p>
+
+    </div>
+
 </body>
+</html>
