@@ -1,63 +1,165 @@
 
-async function convertCurrency() {
+const fromCurrency = document.getElementById("fromCurrency");
+const toCurrency = document.getElementById("toCurrency");
+const amountInput = document.getElementById("amount");
+const convertButton = document.getElementById("convertButton");
+const result = document.getElementById("result");
+const updateDate = document.getElementById("updateDate");
 
-    let amount = Number(document.getElementById("amount").value);
+const API_URL = "https://api.frankfurter.dev/v2";
 
-    let from = document.getElementById("fromCurrency").value;
 
-    let to = document.getElementById("toCurrency").value;
-
-    let result = document.getElementById("result");
-
-    let updateDate = document.getElementById("updateDate");
-
-    if (document.getElementById("amount").value === "" ||
-        !Number.isFinite(amount) || amount <= 0) {
-
-        result.textContent = "Please enter a valid amount!";
-        updateDate.textContent = "";
-        return;
-    }
-
-    result.textContent = "Loading...";
+async function loadCurrencies() {
 
     try {
 
-        if (from === to) {
-
-            result.textContent = amount + " " + to;
-            updateDate.textContent = "No conversion needed.";
-            return;
-
-        }
-
-        let response = await fetch(
-            `https://api.frankfurter.dev/v2/rate/${from}/${to}`
-        );
+        const response = await fetch(`${API_URL}/currencies`);
 
         if (!response.ok) {
-            throw new Error("Currency not available");
+            throw new Error("Could not load currencies.");
         }
 
-        let data = await response.json();
+        let currencies = await response.json();
 
-        let convertedAmount = amount * data.rate;
+        currencies = currencies.filter(function(currency) {
+            return currency.type === "currency";
+        });
 
-        result.textContent =
-            convertedAmount.toFixed(2) + " " + to;
+        currencies.sort(function(a, b) {
+            return a.iso_code.localeCompare(b.iso_code);
+        });
 
-        updateDate.textContent =
-            "Last updated: " + data.date;
+        fromCurrency.innerHTML = "";
+        toCurrency.innerHTML = "";
 
-    }
+        currencies.forEach(function(currency) {
 
-    catch (error) {
+            const option1 = document.createElement("option");
+            const option2 = document.createElement("option");
 
-        result.textContent = "Something went wrong!";
+            option1.value = currency.iso_code;
+            option1.textContent =
+                currency.iso_code + " - " + currency.name;
 
-        updateDate.textContent =
-            "Please check your internet connection.";
+            option2.value = currency.iso_code;
+            option2.textContent =
+                currency.iso_code + " - " + currency.name;
+
+            fromCurrency.appendChild(option1);
+            toCurrency.appendChild(option2);
+
+        });
+
+        fromCurrency.value = "USD";
+        toCurrency.value = "SAR";
+
+        fromCurrency.disabled = false;
+        toCurrency.disabled = false;
+        convertButton.disabled = false;
+
+    } catch (error) {
+
+        fromCurrency.innerHTML =
+            '<option value="">Failed to load currencies</option>';
+
+        toCurrency.innerHTML =
+            '<option value="">Failed to load currencies</option>';
+
+        result.textContent = "Could not load currencies.";
+
+        console.log(error);
 
     }
 
 }
+
+
+async function convertCurrency() {
+
+    const amount = Number(amountInput.value);
+
+    const from = fromCurrency.value;
+    const to = toCurrency.value;
+
+    if (
+        amountInput.value.trim() === "" ||
+        !Number.isFinite(amount) ||
+        amount <= 0
+    ) {
+
+        result.textContent = "Please enter a valid amount!";
+        updateDate.textContent = "";
+        return;
+
+    }
+
+    if (!from || !to) {
+
+        result.textContent = "Please select currencies!";
+        return;
+
+    }
+
+    if (from === to) {
+
+        result.textContent =
+            amount.toLocaleString("en-US") + " " + to;
+
+        updateDate.textContent = "No conversion needed.";
+
+        return;
+
+    }
+
+    convertButton.disabled = true;
+    result.textContent = "Loading...";
+    updateDate.textContent = "";
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/rate/${from}/${to}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Exchange rate is not available.");
+        }
+
+        const data = await response.json();
+
+        if (typeof data.rate !== "number" || !Number.isFinite(data.rate)) {
+            throw new Error("Invalid exchange rate.");
+        }
+
+        const convertedAmount = amount * data.rate;
+
+        result.textContent =
+            convertedAmount.toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + " " + to;
+
+        updateDate.textContent =
+            "Last updated: " + data.date;
+
+    } catch (error) {
+
+        result.textContent = "Conversion not available!";
+
+        updateDate.textContent =
+            "Please try another currency pair.";
+
+        console.log(error);
+
+    } finally {
+
+        convertButton.disabled = false;
+
+    }
+
+}
+
+
+convertButton.addEventListener("click", convertCurrency);
+
+loadCurrencies();
