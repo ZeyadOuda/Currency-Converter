@@ -1,6 +1,6 @@
 
 body {
-    font-family: Arial;
+    font-family: Arial, sans-serif;
     text-align: center;
     background-color: lightblue;
 }
@@ -13,6 +13,7 @@ h1 {
 .converter {
     background-color: white;
     width: 300px;
+    max-width: calc(100% - 60px);
     margin: 40px auto;
     padding: 25px;
     border-radius: 12px;
@@ -20,21 +21,21 @@ h1 {
 
 input, select {
     display: block;
-    width: 90%;
+    box-sizing: border-box;
+    width: 100%;
     padding: 10px;
-    margin: 12px auto;
+    margin: 12px auto 20px;
 }
 
 label {
     display: block;
     text-align: left;
-    margin-left: 10px;
 }
 
 button {
     background-color: green;
     color: white;
-    padding: 12px;
+    padding: 12px 20px;
     border: none;
     border-radius: 5px;
     cursor: pointer;
@@ -48,9 +49,22 @@ button:hover {
 #result {
     color: darkblue;
     font-size: 20px;
+    overflow-wrap: anywhere;
 }
 
 #updateDate {
     color: gray;
     font-size: 12px;
+
+.warning {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+    padding: 12px;
+    margin: 15px auto;
+    width: 80%;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: bold;
+}
 }
